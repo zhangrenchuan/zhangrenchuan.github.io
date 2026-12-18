@@ -146,8 +146,11 @@
 (() => {
   // 入口清单只存在家里的服务器上：只有在 tailnet 里（能解析、能连上 chuan.stream）才加载得到。
   // 公网访客加载失败 → 只看到封面，页面源码里没有任何服务地址。
-  const HOME = 'https://pc.chuan.stream/win98/apps.js';
-  const ICON = id => id === 'status' ? 'https://status.chuan.stream/apple-touch-icon.png' : `https://status.chuan.stream/apps/${id}.png`;
+  // 名称 / 地址：ios.mac 的 apps.js（缺的用 win98 的补）；分组和顺序：sync 里 status 的 layout:groups（和 status.mac 完全一致）。
+  const LISTS = ['https://ios.chuan.stream/apps.js', 'https://pc.chuan.stream/win98/apps.js'];
+  const GROUPS = 'https://status.chuan.stream/_sync/api/pull?app=status&since=0';
+  const ICON = a => a.img ? new URL(a.img, 'https://ios.chuan.stream/').href
+    : `https://status.chuan.stream/apps/${a.id}.png${a.v ? '?v=' + encodeURIComponent(a.v) : ''}`;
   const TIMEOUT = 4500;
 
   const $ = s => document.querySelector(s);
@@ -189,15 +192,50 @@
   function guest() {
     pill.className = 'pill'; pillText.textContent = '访客模式';
   }
-  function load() {
+  function script(src) {
     return new Promise((ok, no) => {
       const s = document.createElement('script');
       const timer = setTimeout(() => { s.remove(); no(); }, TIMEOUT);
-      s.src = HOME + '?t=' + Date.now();
-      s.onload = () => { clearTimeout(timer); Array.isArray(window.W98_APPS) ? ok(window.W98_APPS) : no(); };
+      s.src = src + '?t=' + Date.now();
+      s.onload = () => { clearTimeout(timer); ok(); };
       s.onerror = () => { clearTimeout(timer); no(); };
       document.head.appendChild(s);
     });
+  }
+  // status 的分组；status 里没有的项目按 ios / status 同样的规则补：原属「生活工具」的进「生活 / 生活工具」组，其余进同 id 的组，找不到进第一组
+  async function statusGroups(codeGroups, byId) {
+    try {
+      const r = await fetch(GROUPS, { cache: 'no-store' });
+      const it = ((await r.json()).items || []).find(x => x.k === 'layout:groups');
+      const src = it && it.v ? JSON.parse(it.v) : null;
+      if (!Array.isArray(src) || !src.length) return null;
+      const seen = new Set(), out = [];
+      for (const g of src) {
+        const name = g && typeof g.name === 'string' ? g.name.trim().slice(0, 24) : '';
+        if (!name || typeof g.id !== 'string') continue;
+        out.push([g.id, name, (Array.isArray(g.icons) ? g.icons : []).filter(id => byId.has(id) && !seen.has(id) && seen.add(id)).map(id => byId.get(id))]);
+      }
+      if (!out.length) return null;
+      for (const [gid, , apps] of codeGroups) {
+        const miss = apps.filter(a => !seen.has(a.id));
+        if (!miss.length) continue;
+        const dest = (gid === 'utilities' && out.find(g => ['生活', '生活工具'].includes(g[1]))) || out.find(g => g[0] === gid) || out[0];
+        dest[2].push(...miss); miss.forEach(a => seen.add(a.id));
+      }
+      return out;
+    } catch (e) {
+      console.warn('读不到 status 的分组，用默认分组', e);
+      return null;
+    }
+  }
+  async function load() {
+    const got = await Promise.allSettled(LISTS.map(script));
+    const code = Array.isArray(window.IOS_APPS) ? window.IOS_APPS : window.W98_APPS;
+    if (!Array.isArray(code)) throw new Error('offline');
+    const byId = new Map();
+    for (const list of [window.IOS_APPS, window.W98_APPS]) if (Array.isArray(list))
+      for (const [, , apps] of list) for (const a of apps) if (!byId.has(a.id)) byId.set(a.id, a);
+    return (await statusGroups(code, byId)) || code;
   }
 
   function render(groups) {
@@ -210,14 +248,14 @@
       const grid = sec.querySelector('.grid');
       apps.forEach((a, i) => {
         const el = document.createElement('a'); el.className = 'app'; el.href = a.url;
-        el.dataset.key = (a.name + ' ' + a.id + ' ' + title).toLowerCase();
+        el.dataset.key = [a.name, a.id, a.py, (a.py || '').replace(/(\S)\S*\s*/g, '$1'), a.kw, title].filter(Boolean).join(' ').toLowerCase();
         const [c1, c2] = hues[(gi + i) % hues.length];
         el.innerHTML = `<span class="ic" style="background:linear-gradient(145deg,${c1},${c2})">${[...a.name][0]}</span><span class="nm"></span>`;
         el.querySelector('.nm').textContent = a.name.replace(/（.*?）$/, '');
         const img = new Image(); img.alt = ''; img.decoding = 'async';
         img.onload = () => img.classList.add('ok');
         img.onerror = () => img.remove();
-        img.src = ICON(a.id);
+        img.src = ICON(a);
         el.querySelector('.ic').appendChild(img);
         grid.appendChild(el);
       });
