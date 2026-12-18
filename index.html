@@ -2,44 +2,261 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10151a">
-<title>我的服务</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a18">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>川 · Chuan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23274F9E'/%3E%3Cstop offset='.55' stop-color='%23B889FF'/%3E%3Cstop offset='1' stop-color='%23FF9F50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%23080d1f'/%3E%3Cpath d='M20 16c1 13-1 24-6 33M32 18v28M44 16v34' stroke='url(%23g)' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <style>
-  :root { color-scheme: dark; font: 100%/1.6 system-ui, "PingFang SC", sans-serif; }
+  :root {
+    color-scheme: dark;
+    --ink: #eef1ff;
+    --dim: #9aa3c7;
+    --faint: #5f6893;
+    --glass: rgba(20, 26, 56, .52);
+    --glass-hi: rgba(36, 46, 96, .62);
+    --line: rgba(160, 170, 255, .14);
+    --line-hi: rgba(215, 161, 255, .55);
+    font: 100%/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100svh; color: #eff5f6; background: radial-gradient(ellipse at 80% 0%, #1b3033 0%, transparent 54%), #10151a; }
-  main { max-width: 64rem; margin: auto; padding: clamp(4rem, 12vh, 9rem) clamp(1.25rem, 6vw, 4rem) 4rem; }
-  h1 { margin: 0; font-size: clamp(2.75rem, 8vw, 5.25rem); line-height: 1.12; letter-spacing: -.055em; }
-  header p { margin: 1.25rem 0 0; color: #aabdc0; }
-  ul { margin: 3.5rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid #324447; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
-  a { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 7rem; padding: 1.25rem; color: inherit; text-decoration: none; background: #172126; border: 1px solid #36484a; border-radius: 1rem; transition: background .18s, border-color .18s; }
-  a:hover { background: #1e2d31; border-color: #72bdaf; }
-  a:focus-visible { outline: 3px solid #a0eadc; outline-offset: 4px; }
-  .icon { display: grid; flex: 0 0 3rem; height: 3rem; place-items: center; background: #243b3d; color: #a0eadc; border-radius: .75rem; }
-  .bars { display: flex; align-items: end; gap: 4px; }
-  .bars i { width: 4px; background: currentColor; border-radius: 1px; }
-  .bars i:nth-child(1) { height: 8px; }
-  .bars i:nth-child(2) { height: 16px; }
-  .bars i:nth-child(3) { height: 12px; }
-  strong, .address { display: block; }
-  strong { font-size: 1.2rem; }
-  .address { color: #aabdc0; font: .9rem/1.6 ui-monospace, monospace; }
-  @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  html { background: #050816; }
+  body { margin: 0; min-height: 100svh; color: var(--ink); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+  /* ---------- 背景：深空 + 星系带 + 星点 ---------- */
+  .sky { position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background:
+      radial-gradient(120% 80% at 50% 120%, #4A0D1B 0%, transparent 55%),
+      radial-gradient(90% 60% at 10% -10%, #0E2A5E 0%, transparent 60%),
+      linear-gradient(180deg, #050816 0%, #08142E 45%, #0b0f24 100%); }
+  .band { position: absolute; left: -30%; right: -30%; top: 38%; height: 46vmax; transform: rotate(-16deg); filter: blur(42px); opacity: .55;
+    background: linear-gradient(90deg, transparent 0%, #1B3C7A 14%, #5A7FD1 30%, #A397FF 44%, #FFD48A 52%, #FF9F50 57%, #FF4566 66%, #C93A71 76%, #7A1D29 88%, transparent 100%);
+    -webkit-mask: radial-gradient(closest-side, #000 0%, rgba(0,0,0,.65) 45%, transparent 100%);
+            mask: radial-gradient(closest-side, #000 0%, rgba(0,0,0,.65) 45%, transparent 100%);
+    animation: drift 60s ease-in-out infinite alternate; }
+  .band.dust { top: 44%; height: 12vmax; opacity: .7; filter: blur(26px); background: linear-gradient(90deg, transparent 20%, #050816 45%, #0b0f24 60%, transparent 85%); animation-duration: 75s; }
+  .core { position: absolute; left: 50%; top: 52%; width: 34vmax; height: 34vmax; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,212,138,.42) 0%, rgba(255,159,80,.16) 28%, rgba(184,137,255,.08) 52%, transparent 70%);
+    animation: pulse 12s ease-in-out infinite; }
+  canvas#stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @keyframes drift { to { transform: rotate(-12deg) translateX(3%); } }
+  @keyframes pulse { 50% { opacity: .7; scale: 1.06; } }
+
+  main { position: relative; max-width: 68rem; margin: 0 auto; min-height: 100svh;
+    padding: max(env(safe-area-inset-top), 1.25rem) clamp(1.1rem, 5vw, 3rem) max(env(safe-area-inset-bottom), 2rem); display: flex; flex-direction: column; }
+
+  /* ---------- 封面（所有人都能看到） ---------- */
+  .cover { flex: 1; display: grid; place-content: center; text-align: center; padding: 8vh 0 6vh; transition: flex .8s cubic-bezier(.2,.8,.2,1), padding .8s; }
+  .mark { width: 5.25rem; height: 5.25rem; margin: 0 auto 1.6rem; filter: drop-shadow(0 0 24px rgba(184,137,255,.45)); }
+  h1 { margin: 0; filter: drop-shadow(0 0 28px rgba(184,137,255,.35)); font-size: clamp(3.2rem, 11vw, 6.5rem); font-weight: 700; line-height: 1; letter-spacing: .02em;
+    background: linear-gradient(100deg, #cfd8ff 0%, #A397FF 38%, #FFD48A 62%, #FF7A36 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 small { display: block; margin-top: .9rem; font-size: clamp(.8rem, 2.2vw, .95rem); font-weight: 500; letter-spacing: .6em; text-indent: .6em; color: var(--dim); -webkit-text-fill-color: var(--dim); }
+  .clock { margin-top: 2.4rem; font: 300 clamp(1.8rem, 6vw, 2.6rem)/1 "SF Pro Display", -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  .date { margin-top: .55rem; color: var(--dim); font-size: .92rem; letter-spacing: .08em; }
+  .note { margin: 2.6rem auto 0; max-width: 22rem; color: var(--faint); font-size: .85rem; line-height: 1.8; }
+  .pill { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.8rem; padding: .4rem .95rem; font-size: .8rem; color: var(--dim);
+    border: 1px solid var(--line); border-radius: 999px; background: rgba(10,14,34,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .pill i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--faint); }
+  .pill.wait i { animation: blink 1s ease-in-out infinite; background: #A397FF; }
+  .pill.on i { background: #6ee7b7; box-shadow: 0 0 10px #6ee7b7; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  /* 连上家里之后：封面收成页眉 */
+  body.home .cover { flex: 0; padding: 4vh 0 1.2rem; }
+  body.home .mark { width: 3.4rem; height: 3.4rem; margin-bottom: 1rem; }
+  body.home h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); }
+  body.home .clock { margin-top: 1.4rem; font-size: clamp(1.4rem, 4.4vw, 1.9rem); }
+  body.home .note { display: none; }
+
+  /* ---------- 入口（只在 tailnet 上出现） ---------- */
+  #launcher { display: none; opacity: 0; transform: translateY(14px); transition: opacity .7s .15s, transform .7s .15s; }
+  body.home #launcher { display: block; }
+  body.home.shown #launcher { opacity: 1; transform: none; }
+  .search { position: sticky; top: max(env(safe-area-inset-top), .75rem); z-index: 2; margin: .6rem auto 1.8rem; max-width: 30rem; }
+  .search input { width: 100%; padding: .85rem 1.1rem .85rem 2.75rem; font: inherit; font-size: 1rem; color: var(--ink);
+    background: rgba(12,16,40,.62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3c7' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1rem 50% / 1.1rem;
+    border: 1px solid var(--line); border-radius: 1rem; outline: none; backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); transition: border-color .2s, box-shadow .2s; }
+  .search input::placeholder { color: var(--faint); }
+  .search input:focus { border-color: var(--line-hi); box-shadow: 0 0 0 4px rgba(184,137,255,.14); }
+  .search kbd { position: absolute; right: .9rem; top: 50%; translate: 0 -50%; padding: .05rem .45rem; font: .75rem ui-monospace, monospace; color: var(--faint); border: 1px solid var(--line); border-radius: .35rem; }
+  @media (hover: none) { .search kbd { display: none; } }
+
+  section.group { margin-bottom: 1.6rem; padding: 1.15rem 1.15rem 1.3rem; border: 1px solid var(--line); border-radius: 1.4rem;
+    background: var(--glass); backdrop-filter: blur(20px) saturate(1.25); -webkit-backdrop-filter: blur(20px) saturate(1.25);
+    box-shadow: 0 20px 50px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05); }
+  section.group h2 { display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .9rem .2rem; font-size: .82rem; font-weight: 600; letter-spacing: .2em; color: var(--dim); }
+  section.group h2 span { font-weight: 400; letter-spacing: 0; color: var(--faint); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: .4rem .3rem; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .7rem .2rem .55rem; color: inherit; text-decoration: none;
+    border-radius: 1rem; transition: background .18s, transform .18s; -webkit-tap-highlight-color: transparent; }
+  .app:hover, .app.hit { background: rgba(163,151,255,.12); }
+  .app:active { transform: scale(.94); }
+  .app:focus-visible { outline: 2px solid #D7A1FF; outline-offset: 2px; }
+  .app .ic { position: relative; width: 3.6rem; height: 3.6rem; border-radius: 22.5%; overflow: hidden; display: grid; place-items: center;
+    background: linear-gradient(145deg, #3F66B5, #B889FF); box-shadow: 0 8px 18px -8px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); font-weight: 700; font-size: 1.4rem; color: #fff; }
+  .app .ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
+  .app .ic img.ok { opacity: 1; }
+  .app .nm { max-width: 100%; font-size: .78rem; line-height: 1.3; text-align: center; color: #d9defa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { display: none; text-align: center; color: var(--faint); padding: 2rem 0; }
+
+  footer { margin-top: auto; padding-top: 2.2rem; text-align: center; font-size: .75rem; color: var(--faint); letter-spacing: .06em; }
+  footer a { color: inherit; }
+
+  @media (max-width: 30rem) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .app .ic { width: 3.3rem; height: 3.3rem; }
+    section.group { padding: 1rem .6rem 1.1rem; border-radius: 1.2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true">
+  <canvas id="stars"></canvas>
+  <div class="band"></div>
+  <div class="core"></div>
+  <div class="band dust"></div>
+</div>
+
 <main>
-  <header>
-    <h1>我的服务</h1>
-    <p>请在可以访问 <code>.mac</code> 地址的设备上使用。</p>
+  <header class="cover">
+    <h1>川<small>CHUAN</small></h1>
+    <div class="clock" id="clock">--:--</div>
+    <div class="date" id="date">&nbsp;</div>
+    <div><span class="pill wait" id="pill"><i></i><span id="pillText">正在确认身份…</span></span></div>
+    <p class="note">一个私人角落。<br>这里的入口只对主人开放。</p>
   </header>
-  <ul aria-label="服务入口">
-    <li><a href="http://status.mac/">
-      <span class="icon" aria-hidden="true"><span class="bars"><i></i><i></i><i></i></span></span>
-      <span><strong>服务状态</strong><span class="address">status.mac</span></span>
-    </a></li>
-  </ul>
+
+  <div id="launcher">
+    <label class="search">
+      <input id="q" type="search" placeholder="搜索服务…" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="搜索服务">
+      <kbd>/</kbd>
+    </label>
+    <div id="groups"></div>
+    <p class="empty" id="empty">没有找到</p>
+  </div>
+
+  <footer>© <span id="yr"></span> Chuan</footer>
 </main>
+
+<script>
+(() => {
+  // 入口清单只存在家里的服务器上：只有在 tailnet 里（能解析、能连上 chuan.stream）才加载得到。
+  // 公网访客加载失败 → 只看到封面，页面源码里没有任何服务地址。
+  const HOME = 'https://pc.chuan.stream/win98/apps.js';
+  const ICON = id => id === 'status' ? 'https://status.chuan.stream/apple-touch-icon.png' : `https://status.chuan.stream/apps/${id}.png`;
+  const TIMEOUT = 4500;
+
+  const $ = s => document.querySelector(s);
+  $('#yr').textContent = new Date().getFullYear();
+
+  /* 时钟（凤凰城时间，和家里服务器一致） */
+  const tz = 'America/Phoenix';
+  const fT = new Intl.DateTimeFormat('zh-CN', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+  const fD = new Intl.DateTimeFormat('zh-CN', { timeZone: tz, month: 'long', day: 'numeric', weekday: 'long' });
+  const tick = () => { const d = new Date(); $('#clock').textContent = fT.format(d); $('#date').textContent = fD.format(d) + ' · Phoenix'; };
+  tick(); setInterval(tick, 1000 * 15);
+
+  /* 星点 */
+  const cv = $('#stars'), cx = cv.getContext('2d');
+  let stars = [];
+  function sizeSky() {
+    const r = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+    cv.width = w * r; cv.height = h * r; cx.setTransform(r, 0, 0, r, 0, 0);
+    const n = Math.round(w * h / 2600);
+    stars = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, s: Math.random() ** 3 * 1.6 + .25,
+      a: Math.random() * .7 + .2, p: Math.random() * 6.28, v: Math.random() * .8 + .2,
+      c: Math.random() < .12 ? '255,212,170' : Math.random() < .2 ? '190,180,255' : '235,240,255' }));
+  }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(t) {
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+      const a = still ? s.a : s.a * (.65 + .35 * Math.sin(t / 1000 * s.v + s.p));
+      cx.fillStyle = `rgba(${s.c},${a})`; cx.beginPath(); cx.arc(s.x, s.y, s.s, 0, 6.283); cx.fill();
+      if (s.s > 1.45) { cx.fillStyle = `rgba(${s.c},${a * .18})`; cx.beginPath(); cx.arc(s.x, s.y, s.s * 3.2, 0, 6.283); cx.fill(); }
+    }
+    if (!still) requestAnimationFrame(draw);
+  }
+  sizeSky(); requestAnimationFrame(draw);
+  addEventListener('resize', () => { sizeSky(); if (still) draw(0); });
+
+  /* 探测：能拿到家里的清单 = 主人 */
+  const pill = $('#pill'), pillText = $('#pillText');
+  function guest() {
+    pill.className = 'pill'; pillText.textContent = '访客模式';
+  }
+  function load() {
+    return new Promise((ok, no) => {
+      const s = document.createElement('script');
+      const timer = setTimeout(() => { s.remove(); no(); }, TIMEOUT);
+      s.src = HOME + '?t=' + Date.now();
+      s.onload = () => { clearTimeout(timer); Array.isArray(window.W98_APPS) ? ok(window.W98_APPS) : no(); };
+      s.onerror = () => { clearTimeout(timer); no(); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function render(groups) {
+    const box = $('#groups');
+    const hues = [['#274F9E','#7E8CFF'],['#5A7FD1','#D7A1FF'],['#B889FF','#FFB56E'],['#FF9F50','#FF4566'],['#E8457A','#7A1D29']];
+    groups.forEach(([gid, title, apps], gi) => {
+      if (!apps || !apps.length) return;
+      const sec = document.createElement('section'); sec.className = 'group';
+      sec.innerHTML = `<h2>${title}<span>${apps.length}</span></h2><div class="grid"></div>`;
+      const grid = sec.querySelector('.grid');
+      apps.forEach((a, i) => {
+        const el = document.createElement('a'); el.className = 'app'; el.href = a.url;
+        el.dataset.key = (a.name + ' ' + a.id + ' ' + title).toLowerCase();
+        const [c1, c2] = hues[(gi + i) % hues.length];
+        el.innerHTML = `<span class="ic" style="background:linear-gradient(145deg,${c1},${c2})">${[...a.name][0]}</span><span class="nm"></span>`;
+        el.querySelector('.nm').textContent = a.name.replace(/（.*?）$/, '');
+        const img = new Image(); img.alt = ''; img.decoding = 'async';
+        img.onload = () => img.classList.add('ok');
+        img.onerror = () => img.remove();
+        img.src = ICON(a.id);
+        el.querySelector('.ic').appendChild(img);
+        grid.appendChild(el);
+      });
+      box.appendChild(sec);
+    });
+  }
+
+  function search() {
+    const q = $('#q').value.trim().toLowerCase();
+    let first = null, n = 0;
+    document.querySelectorAll('section.group').forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll('.app').forEach(a => {
+        const hit = !q || a.dataset.key.includes(q);
+        a.style.display = hit ? '' : 'none'; a.classList.remove('hit');
+        if (hit) { shown++; n++; if (!first) first = a; }
+      });
+      sec.style.display = shown ? '' : 'none';
+    });
+    if (q && first) first.classList.add('hit');
+    $('#empty').style.display = n ? 'none' : 'block';
+    return q ? first : null;
+  }
+
+  load().then(groups => {
+    render(groups);
+    pill.className = 'pill on'; pillText.textContent = '已连接到家';
+    document.body.classList.add('home');
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('shown')));
+    $('#q').addEventListener('input', search);
+    $('#q').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { const f = search(); if (f) location.href = f.href; }
+      if (e.key === 'Escape') { e.target.value = ''; search(); e.target.blur(); }
+    });
+    addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
+    });
+  }).catch(guest);
+})();
+</script>
 </body>
 </html>
